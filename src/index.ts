@@ -55,19 +55,114 @@ const HEADER_LOGO = 'https://bptygbjvxxerlkhiputf.supabase.co/storage/v1/object/
 // Palette — single source of truth, matches EMAIL_STYLE_GUIDE.md §1.
 export const QM = {
   page: '#f0eee9',
-  card: '#ffffff',
-  ink: '#161310',     // header band, CTA, date-badge border
+  card: '#FFFEED',      // cream paper (2.0.0; was #ffffff)
+  cardBorder: '#e6dcc4', // the paper card's 1px edge
+  ink: '#161310',     // header band, CTA, the date card's colour when no venue colour is given
   bodyInk: '#1a1a1a',
   body: '#5f5a52',
   muted: '#9a948a',
-  inset: '#faf9f6',
-  insetBorder: '#ebe8e2',
+  label: '#6f6a61',     // small caps labels on paper (weekday, rate label): darker than muted
+  inset: '#F7F2DE',     // a shade deeper than the paper, so an inset never reads as a white box
+  insetBorder: '#E6DCC4',
   cream: '#FFFEED',
   coralDark: '#c0392b', // links / accents on light
   coralRule: '#e2503f', // left-rule
   amber: '#FF9800',     // deadline status banner (brand AppColors.warning) — bright, pairs w/ dark ink
   urgent: '#ba0101',    // within-24h status banner + CTA — dark red, pairs w/ white text
+  req: '#EA6A2E',       // Requirements band and outline (the app's Requirements orange)
+  reqInk: '#0c0a08',    // text on the Requirements band
+  reqNum: '#b4471a',    // Requirements row number
+  reqLabel: '#8a3a14',  // Requirements row label
+  reqRule: '#f0d2bf',   // Requirements row divider
 } as const;
+
+/* ----------------------------------------------------------------------------
+ * Colour on paper. A venue's colour outlines its date card, so it has to read
+ * on the cream card whatever the venue picked: pale ones (a light blue, a gold)
+ * are darkened toward ink until they reach 4.5:1 against the paper.
+ * -------------------------------------------------------------------------- */
+
+function parseHex(hex: string | null | undefined): [number, number, number] | null {
+  const m = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec((hex ?? '').trim());
+  if (!m) return null;
+  const h = m[1].length === 3 ? m[1].split('').map((c) => c + c).join('') : m[1];
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)) as [number, number, number];
+}
+
+function toHex([r, g, b]: [number, number, number]): string {
+  return '#' + [r, g, b].map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
+function mixRgb(a: [number, number, number], b: [number, number, number], t: number): [number, number, number] {
+  return [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t) as [number, number, number];
+}
+
+function luminance([r, g, b]: [number, number, number]): number {
+  const lin = (v: number) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+function contrast(a: [number, number, number], b: [number, number, number]): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+function toHsl([r, g, b]: [number, number, number]): [number, number, number] {
+  const [rr, gg, bb] = [r / 255, g / 255, b / 255];
+  const max = Math.max(rr, gg, bb), min = Math.min(rr, gg, bb);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const sat = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  const h = max === rr ? (gg - bb) / d + (gg < bb ? 6 : 0) : max === gg ? (bb - rr) / d + 2 : (rr - gg) / d + 4;
+  return [h / 6, sat, l];
+}
+
+function fromHsl([h, sat, l]: [number, number, number]): [number, number, number] {
+  if (sat === 0) return [l * 255, l * 255, l * 255];
+  const q = l < 0.5 ? l * (1 + sat) : l + sat - l * sat;
+  const p = 2 * l - q;
+  const ch = (t: number) => {
+    const u = t < 0 ? t + 1 : t > 1 ? t - 1 : t;
+    if (u < 1 / 6) return p + (q - p) * 6 * u;
+    if (u < 1 / 2) return q;
+    if (u < 2 / 3) return p + (q - p) * (2 / 3 - u) * 6;
+    return p;
+  };
+  return [ch(h + 1 / 3) * 255, ch(h) * 255, ch(h - 1 / 3) * 255];
+}
+
+/**
+ * A venue colour as it is drawn on the paper card: the colour itself when it
+ * reaches 4.5:1 against the paper, else the same hue and saturation at a lower
+ * lightness, stepped down until it does (so a pale blue stays a blue rather
+ * than greying out). No colour, or one that isn't a hex, gives ink.
+ */
+export function paperInk(color?: string | null): string {
+  const c = parseHex(color);
+  if (!c) return QM.ink;
+  const paper = parseHex(QM.card)!;
+  if (contrast(c, paper) >= 4.5) return toHex(c);
+  const [h, sat, l] = toHsl(c);
+  for (let lt = l; lt >= 0; lt -= 0.01) {
+    const v = fromHsl([h, sat, lt]);
+    if (contrast(v, paper) >= 4.5) return toHex(v);
+  }
+  return QM.ink;
+}
+
+/** The filled tag's ground and text for a paper ink: a light tint of it, and
+ * the ink taken halfway to near-black for the label. */
+export function paperTag(inkHex: string): { fill: string; text: string } {
+  const c = parseHex(inkHex) ?? parseHex(QM.ink)!;
+  return {
+    fill: toHex(mixRgb(c, parseHex(QM.card)!, 0.88)),
+    text: toHex(mixRgb(c, parseHex(QM.reqInk)!, 0.5)),
+  };
+}
 
 export interface ShellInput {
   /** The document <title>. */
@@ -173,6 +268,9 @@ export function renderEmailShell({ subject, preheader, headerImageUrl, headerAlt
     [data-ogsc] .qm-bann-amber * { color:${QM.ink} !important; }
     [data-ogsc] .qm-bann-red   { background-color:${QM.urgent} !important; }
     [data-ogsc] .qm-bann-red * { color:#ffffff !important; }
+    /* The Requirements band: orange ground, near-black label, locked together. */
+    [data-ogsc] .qm-band { background-color:${QM.req} !important; }
+    [data-ogsc] .qm-band p { color:${QM.reqInk} !important; }
     @media (prefers-color-scheme: dark) {
       .qm-page { background-color:${QM.page} !important; }
       .qm-card { background-color:${QM.card} !important; }
@@ -182,6 +280,8 @@ export function renderEmailShell({ subject, preheader, headerImageUrl, headerAlt
       .qm-bann-amber * { color:${QM.ink} !important; }
       .qm-bann-red   { background-color:${QM.urgent} !important; }
       .qm-bann-red * { color:#ffffff !important; }
+      .qm-band { background-color:${QM.req} !important; }
+      .qm-band p { color:${QM.reqInk} !important; }
     }
 
     /* Phone tightening. Every rule here is mobile-only, so desktop rendering is
@@ -199,6 +299,8 @@ export function renderEmailShell({ subject, preheader, headerImageUrl, headerAlt
       .qm-datenum  { font-size:26px !important; }
       .qm-detailcell { display:block !important; width:100% !important; }
       .qm-ratecell { display:block !important; width:100% !important; text-align:right !important; padding:8px 0 0 0 !important; border-top:1px solid ${QM.insetBorder} !important; margin-top:9px !important; }
+      .qm-day   { font-size:34px !important; }
+      .qm-desk  { display:none !important; }
     }
   </style>
 </head>
@@ -214,7 +316,7 @@ export function renderEmailShell({ subject, preheader, headerImageUrl, headerAlt
       <td align="center" class="qm-shellpad" style="padding:36px 14px 44px">
 
         <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
-        <table role="presentation" class="qm-card" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="${QM.card}" style="background-color:${QM.card};border-radius:16px;overflow:hidden;max-width:600px;width:100%;border:1px solid rgba(20,16,12,0.08);box-shadow:0 16px 44px rgba(20,16,12,0.16)">
+        <table role="presentation" class="qm-card" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="${QM.card}" style="background-color:${QM.card};border-radius:16px;overflow:hidden;max-width:600px;width:100%;border:1px solid ${QM.cardBorder}">
 
           <!-- HEADER : inline HTML (eyebrow + two-tone title + glow logo) when title given; legacy flattened PNG otherwise -->
           <tr>
@@ -288,10 +390,10 @@ export function introBlockHtml(html: string): string {
 export interface DetailInfoInput {
   /** Line 1, the identifier: client name for client/admin mail, venue for artist mail. */
   title: string;
-  /** Line 2, the muted uppercase label (venue, or position/event type).
-   * Supplying this or a time selects the three-line house layout. */
+  /** Line 2, the position (or event type, or venue) as a filled tag in the
+   * venue's colour. Supplying this or a time selects the three-line house layout. */
   position?: string;
-  /** Line 3, the times on their own larger line, e.g. '8:00 PM - 11:45 PM'. */
+  /** Line 3, the times on their own line, e.g. '8:00 PM - 11:45 PM'. */
   time?: string;
   /** Pre-rendered time markup (raw, trusted). Wins over `time` when both are given. */
   timeHtml?: string;
@@ -299,19 +401,26 @@ export interface DetailInfoInput {
   subtitle?: string;
   /** Pre-built subtitle HTML (raw, trusted). Overrides `subtitle` when set. */
   subtitleHtml?: string;
+  /** The venue's colour, a hex such as '#7A4110' (shifts.color /
+   * locations.color). Drawn through paperInk(), so a pale colour is darkened
+   * until it reads on the paper. Ink when absent. */
+  color?: string | null;
 }
 
 /**
- * The text column of every date card: location, then position, then times.
+ * The text column of every date card: the venue (or client), then the position
+ * as a filled tag in the venue's colour, then the times.
  *
  * One builder so a card cannot read differently depending on which email drew
  * it. The three-line form is the house style; the single-subtitle fallback
  * exists for callers whose second line is not a position at all (an invoice
- * number, a cancellation reason), which would read wrong in the position slot.
+ * number, a cancellation reason), which would read wrong as a tag.
  */
-export function detailInfoCell({ title, position, time, timeHtml, subtitle, subtitleHtml }: DetailInfoInput): string {
+export function detailInfoCell({ title, position, time, timeHtml, subtitle, subtitleHtml, color }: DetailInfoInput): string {
+  const ink = paperInk(color);
+  const tag = paperTag(ink);
   const location = `
-                          <p class="qm-ink" style="margin:0 0 4px;font-size:19px;font-weight:700;letter-spacing:-0.3px;line-height:1.2;color:${QM.bodyInk};font-family:${FONT}">${esc(title)}</p>`;
+                          <p class="qm-ink" style="margin:0;font-size:18px;font-weight:800;letter-spacing:-0.3px;line-height:1.2;color:${QM.bodyInk};font-family:${FONT}">${esc(title)}</p>`;
   const pos = (position ?? '').trim();
   const t = (time ?? '').trim();
   // Pre-rendered time markup, for callers that need part of the range emphasised
@@ -323,34 +432,32 @@ export function detailInfoCell({ title, position, time, timeHtml, subtitle, subt
   if (!pos && !t && !tHtml) {
     const sub = subtitleHtml ?? esc(subtitle ?? '');
     return `
-                        <td valign="middle" style="padding-left:18px">${location}` +
+                        <td valign="middle" style="padding-left:14px">${location}` +
       (sub
         ? `
-                          <p style="margin:0;line-height:1.3;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:${QM.muted};font-family:${FONT}">${sub}</p>`
+                          <p style="margin:4px 0 0;line-height:1.3;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:${QM.label};font-family:${FONT}">${sub}</p>`
         : '') + `
                         </td>`;
   }
 
   return `
-                        <td valign="middle" style="padding-left:18px">${location}` +
+                        <td valign="middle" style="padding-left:14px">${location}` +
     (pos
       ? `
-                          <p style="margin:0 0 5px;line-height:1.25;font-size:13px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:${QM.muted};font-family:${FONT}">${esc(pos)}</p>`
+                          <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:5px"><tr><td bgcolor="${tag.fill}" style="background-color:${tag.fill};border:1.5px solid ${ink};border-radius:6px;padding:2px 7px;font-size:10.5px;font-weight:800;letter-spacing:1.1px;line-height:1.4;text-transform:uppercase;color:${tag.text};font-family:${FONT}">${esc(pos)}</td></tr></table>`
       : '') +
     (t || tHtml
       ? `
-                          <p class="qm-ink" style="margin:0;font-size:16.5px;font-weight:700;line-height:1.15;color:${QM.bodyInk};font-family:${FONT}">${tHtml || esc(t)}</p>`
+                          <p class="qm-ink" style="margin:6px 0 0;font-size:15px;font-weight:700;line-height:1.2;color:${QM.bodyInk};font-family:${FONT}">${tHtml || esc(t)}</p>`
       : '') + `
                         </td>`;
 }
 
 /**
- * The LATE strip across the bottom of a date badge (Saam, 2026-09-30). The
- * badge names the service night (OCT 23 FRI); the strip says the set is the
- * late end of it. A full-width row inside the badge's table rather than a tag
- * laid over its border, because email clients do not position one element over
- * another reliably. `radius` is the badge's inner corner (its radius minus its
- * 2px border). White on coralDark is 5.4:1.
+ * The LATE strip across the bottom of a boxed date badge (Saam, 2026-09-30),
+ * for a renderer that still draws its own badge. The shell's date card (2.0.0)
+ * has no box; it marks a late-night set with paperLateTag instead. White on
+ * coralDark is 5.4:1.
  */
 export function lateBadgeRow(late: boolean | undefined, radius: number, fontSize: number): string {
   if (!late) return '';
@@ -360,6 +467,17 @@ export function lateBadgeRow(late: boolean | undefined, radius: number, fontSize
                             </td></tr>`;
 }
 
+/**
+ * The late-night mark under the date card's weekday: a small coralDark LATE
+ * tag. The card names the service night (OCT 23 FRI); the tag says the set is
+ * the late end of it. White on coralDark is 5.4:1.
+ */
+function paperLateTag(late: boolean | undefined): string {
+  if (!late) return '';
+  return `
+                          <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:5px auto 0"><tr><td bgcolor="${QM.coralDark}" style="background-color:${QM.coralDark};border-radius:5px;padding:2px 7px"><p style="margin:0;font-size:9.5px;font-weight:800;letter-spacing:1.6px;line-height:1.2;color:#ffffff;font-family:${FONT}">LATE</p></td></tr></table>`;
+}
+
 export interface DetailCardInput extends DetailInfoInput {
   /** e.g. 'JUL'. */
   month: string;
@@ -367,16 +485,18 @@ export interface DetailCardInput extends DetailInfoInput {
   day: string;
   /** e.g. 'SAT'. */
   weekday: string;
-  /** e.g. '2027'. REPLACES `weekday` on the badge's bottom row; the badge stays
-   * three rows. Set only when the event is far enough out that a bare month/day
+  /** e.g. '2027'. REPLACES `weekday` under the day; the date column stays three
+   * lines. Set only when the event is far enough out that a bare month/day
    * would be ambiguous (showEventYear in each repo). */
   year?: string;
   /** e.g. '$1,200' (omit for no rate zone). For artist emails this MUST be the
    * artist's own bid/payout, never the client-facing fee-inclusive price. */
   rate?: string;
-  /** Rate zone styling. 'coral' matches the month accent; 'ink' is the default
-   * payout look. The portal's Balance Due card is the only caller that
-   * overrides any of these four. */
+  /** Small caps label over the rate, e.g. 'Performance Fee'. None by default. */
+  rateLabel?: string;
+  /** Rate zone styling. 'coral' is the accent; 'ink' is the default payout
+   * look. The portal's Balance Due card is the only caller that overrides any
+   * of these four. */
   rateColor?: 'ink' | 'coral';
   rateValign?: string;
   rateSize?: string;
@@ -390,12 +510,12 @@ export interface DetailCardInput extends DetailInfoInput {
    * trusted), e.g. the weather-dependent note. */
   footnoteHtml?: string;
   /** A late-night set (starts 12:00-4:59 AM, filed under the night before):
-   * draws the LATE strip across the bottom of the date badge. See lateBadgeRow. */
+   * draws the LATE tag under the weekday. */
   late?: boolean;
   /** An image (a venue logo, say) in the right-hand zone where a rate would
    * go: 110px wide, right-aligned, vertically centred, and on a phone it drops
    * under a hairline like the rate does. Pass a version drawn for a light
-   * ground: the card is near-white. Ignored when `rate` is set; the rate zone
+   * ground: the card is paper. Ignored when `rate` is set; the rate zone
    * holds one thing. */
   logoUrl?: string;
   /** Alt text for `logoUrl`, e.g. the venue name. */
@@ -403,60 +523,53 @@ export interface DetailCardInput extends DetailInfoInput {
 }
 
 /**
- * Event/shift detail inset: date badge + the detailInfoCell text column, with an
- * optional rate pinned to the right (the gig-alert shift-card layout). On mobile
- * the rate drops to its own right-aligned line under a hairline divider.
+ * The date card (2.0.0, "7b paper"): no fill, a 3px outline in the venue's
+ * colour, a date column (month and divider in that colour, the day large in
+ * ink, the weekday under it), the detailInfoCell text column, and an optional
+ * rate (or logo) pinned right. On a phone the rate drops to its own
+ * right-aligned line under a hairline.
  */
-export function eventDetailCard({ month, day, weekday, year, title, subtitle, subtitleHtml, rate, rateColor = 'ink', rateValign = 'middle', rateSize = '24px', rateWidth = '100', stampUrl, struck, footnoteHtml, position, time, timeHtml, late, logoUrl, logoAlt }: DetailCardInput): string {
-  const dayStyle = `margin:0;font-size:34px;font-weight:800;line-height:1;color:${QM.ink};font-family:${FONT}` +
+export function eventDetailCard({ month, day, weekday, year, title, subtitle, subtitleHtml, rate, rateLabel, rateColor = 'ink', rateValign = 'middle', rateSize = '22px', rateWidth = '96', stampUrl, struck, footnoteHtml, position, time, timeHtml, late, logoUrl, logoAlt, color }: DetailCardInput): string {
+  const ink = paperInk(color);
+  const dayStyle = `margin:0;font-size:40px;font-weight:800;line-height:1;color:${QM.ink};font-family:${FONT}` +
     (struck ? `;text-decoration:line-through;text-decoration-color:${QM.coralDark};text-decoration-thickness:3px` : '');
-  // Rate zone styling. 'coral' matches the month accent (drop qm-ink so Outlook
-  // dark-mode doesn't force it back to ink); 'ink' is the default payout look.
+  // Rate zone styling. 'coral' is the accent (drop qm-ink so Outlook dark mode
+  // doesn't force it back to ink); 'ink' is the default payout look.
   const rateHex = rateColor === 'coral' ? QM.coralDark : QM.bodyInk;
   const rateClass = rateColor === 'coral' ? '' : 'qm-ink';
-  // Bottom badge row: the weekday normally, the YEAR in its place for events far
-  // enough out that a bare "FEB 14" would be read as the coming February (see
-  // showEventYear in lib/dates.js for the horizon).
-  //
-  // A swap rather than a 4th row: past the horizon the year is the more
-  // load-bearing of the two -- an artist checking a date 14 months out needs to
-  // know which February before they need to know it is a Saturday -- and the
-  // badge keeps its exact three-row geometry, which matters because
-  // .qm-datecell narrows to 64px on mobile. Coral rather than the weekday's
-  // muted grey so it brackets the day with the month line and actually gets
-  // read; that grey is exactly where a year would be missed.
+  // The line under the day: the weekday normally, the YEAR in its place for
+  // events far enough out that a bare "FEB 14" would be read as the coming
+  // February (see showEventYear). A swap rather than a fourth line: past the
+  // horizon the year is the more load-bearing of the two. In the venue's
+  // colour, so it brackets the day with the month and actually gets read.
   const tail = year || weekday;
   const tailStyle = year
-    ? `margin:0;font-size:10px;font-weight:800;letter-spacing:1px;color:${QM.coralDark};font-family:${FONT}`
-    : `margin:0;font-size:10px;font-weight:700;letter-spacing:1px;color:${QM.muted};font-family:${FONT}`;
-  const badge = `
-                        <td class="qm-datecell" width="84" valign="top" style="width:84px">
-                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:2px solid ${QM.ink};border-radius:11px">
-                            <tr><td align="center" style="padding:9px 6px 1px">
-                              <p style="margin:0;font-size:11px;font-weight:800;letter-spacing:1.5px;color:${QM.coralDark};font-family:${FONT}">${esc(month)}</p>
-                            </td></tr>
-                            <tr><td align="center" style="padding:0 6px">
-                              <p class="qm-datenum qm-ink" style="${dayStyle}">${esc(day)}</p>
-                            </td></tr>
-                            <tr><td align="center" style="padding:2px 6px 9px">
-                              <p style="${tailStyle}">${esc(tail)}</p>
-                            </td></tr>${lateBadgeRow(late, 9, 9.5)}
-                          </table>
+    ? `margin:3px 0 0;font-size:11px;font-weight:800;letter-spacing:1.3px;color:${ink};font-family:${FONT}`
+    : `margin:3px 0 0;font-size:11px;font-weight:700;letter-spacing:1.3px;color:${QM.label};font-family:${FONT}`;
+  const dateCol = `
+                        <td class="qm-datecol" width="64" valign="middle" align="center" style="width:64px;padding-right:14px;border-right:2px solid ${ink}">
+                          <p style="margin:0;font-size:12.5px;font-weight:800;letter-spacing:1.8px;color:${ink};font-family:${FONT}">${esc(month)}</p>
+                          <p class="qm-day qm-ink" style="${dayStyle}">${esc(day)}</p>
+                          <p style="${tailStyle}">${esc(tail)}</p>${paperLateTag(late)}
                         </td>`;
-  const venue = detailInfoCell({ title, position, time, timeHtml, subtitle, subtitleHtml });
+  const info = detailInfoCell({ title, position, time, timeHtml, subtitle, subtitleHtml, color });
 
-  // No rate or logo -> simple two-zone row. Rate (or, failing that, a logo) ->
-  // wrap date+venue in qm-detailcell and pin it in qm-ratecell (stacks on
-  // mobile via the responsive rules; the logo reuses the rate's cell so the
-  // shell's CSS stays as it is).
+  // No rate or logo -> the date column and text column. Rate (or, failing
+  // that, a logo) -> wrap those in qm-detailcell and pin the side zone in
+  // qm-ratecell, which stacks under a hairline on a phone (shell CSS).
   const logo = (logoUrl ?? '').trim();
+  const label = (rateLabel ?? '').trim();
   const row = rate
     ? `
                       <tr>
                         <td class="qm-detailcell" valign="middle">
-                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>${badge}${venue}</tr></table>
+                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>${dateCol}${info}</tr></table>
                         </td>
-                        <td class="qm-ratecell" valign="${rateValign}" align="right" width="${rateWidth}" style="width:${rateWidth}px;padding-left:10px">
+                        <td class="qm-ratecell" valign="${rateValign}" align="right" width="${rateWidth}" style="width:${rateWidth}px;padding-left:10px">` +
+      (label
+        ? `
+                          <p style="margin:0 0 3px;font-size:10px;font-weight:800;letter-spacing:1.2px;line-height:1.3;text-transform:uppercase;color:${QM.label};font-family:${FONT}">${esc(label)}</p>`
+        : '') + `
                           <p class="${rateClass}" style="margin:0;font-size:${rateSize};font-weight:800;letter-spacing:-0.4px;line-height:1;white-space:nowrap;color:${rateHex};font-family:${FONT}">${esc(rate)}</p>
                         </td>
                       </tr>`
@@ -464,37 +577,91 @@ export function eventDetailCard({ month, day, weekday, year, title, subtitle, su
     ? `
                       <tr>
                         <td class="qm-detailcell" valign="middle">
-                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>${badge}${venue}</tr></table>
+                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>${dateCol}${info}</tr></table>
                         </td>
                         <td class="qm-ratecell" valign="middle" align="right" width="110" style="width:110px;padding-left:12px">
                           <img src="${esc(logo)}" width="110" alt="${esc(logoAlt ?? '')}" style="display:inline-block;width:110px;max-width:110px;height:auto;border:0;outline:none;text-decoration:none">
                         </td>
                       </tr>`
     : `
-                      <tr>${badge}${venue}</tr>`;
+                      <tr>${dateCol}${info}</tr>`;
 
-  // Stamp rides as a no-repeat centered background on the inset cell so the
+  // Stamp rides as a no-repeat centered background on the card's cell so the
   // date/venue text sits on top. Clients that drop background-images (older
-  // Outlook) still get the struck-through date — the meaning survives.
+  // Outlook) still get the struck-through date: the meaning survives.
   const stampBg = stampUrl
     ? `;background-image:url(${esc(stampUrl)});background-repeat:no-repeat;background-position:center center;background-size:contain`
     : '';
-  // Optional caution footnote row (weather note) spanning both card columns.
+  // Optional caution footnote row (weather note) spanning the card's columns.
   const footnote = footnoteHtml
     ? `
                       <tr>
-                        <td colspan="2" style="padding:14px 0 0">
+                        <td colspan="2" style="padding:12px 0 0">
                           <p style="margin:0;font-size:12.5px;font-weight:600;line-height:1.45;color:${QM.coralDark};font-family:${FONT}">${footnoteHtml}</p>
                         </td>
                       </tr>`
     : '';
   return `
           <tr>
-            <td class="qm-pad" style="padding:20px 26px 0">
-              <table role="presentation" class="qm-inset" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${QM.inset}" style="background-color:${QM.inset};border:1px solid ${QM.insetBorder};border-radius:14px">
+            <td class="qm-pad" style="padding:14px 26px 0">
+              <table role="presentation" class="qm-datecard" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:3px solid ${ink};border-radius:14px">
                 <tr>
-                  <td style="padding:18px 20px${stampBg}">
+                  <td style="padding:12px 14px${stampBg}">
                     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${row}${footnote}
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>`;
+}
+
+export interface RequirementItem {
+  /** e.g. 'DJ Format', 'Load In / Soundcheck'. Rendered as given. */
+  label: string;
+  /** e.g. 'CDJ', '9:00 PM'. */
+  value: string;
+  /** A lighter aside after the value, e.g. '(1 hour before the start)'.
+   * Hidden on a phone, so the row stays one line. */
+  detail?: string;
+}
+
+/**
+ * The Requirements card (2.0.0, "7b paper"; the app's RequirementsCard on
+ * paper): a 3px orange outline, an orange band with the title and the count,
+ * then one numbered row per requirement. Rows with no label or value are
+ * dropped; with none left it renders nothing. The band and its text are
+ * locked together against dark-mode recolouring (.qm-band).
+ */
+export function requirementsCard(items: RequirementItem[] | undefined, { title = 'Requirements' }: { title?: string } = {}): string {
+  const rows = (items ?? []).filter((r) => r && (r.label ?? '').trim() && (r.value ?? '').trim());
+  if (!rows.length) return '';
+  const cell = (last: boolean) => `padding:6px 0;${last ? '' : `border-bottom:1px solid ${QM.reqRule};`}`;
+  const body = rows.map((r, i) => {
+    const last = i === rows.length - 1;
+    const detail = (r.detail ?? '').trim();
+    return `
+                      <tr>
+                        <td width="22" valign="top" style="width:22px;${cell(last)}font-size:12px;font-weight:800;line-height:1.55;color:${QM.reqNum};font-family:${FONT}">${i + 1}</td>
+                        <td valign="top" style="${cell(last)}padding-right:12px;white-space:nowrap;font-size:13px;font-weight:800;line-height:1.45;color:${QM.reqLabel};font-family:${FONT}">${esc(r.label.trim())}</td>
+                        <td class="qm-ink" valign="top" style="${cell(last)}font-size:14px;font-weight:600;line-height:1.4;color:${QM.bodyInk};font-family:${FONT}">${esc(r.value.trim())}${detail ? `<span class="qm-desk" style="font-weight:400;font-size:12.5px;color:${QM.body}"> ${esc(detail)}</span>` : ''}</td>
+                      </tr>`;
+  }).join('');
+  return `
+          <tr>
+            <td class="qm-pad" style="padding:14px 26px 0">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:3px solid ${QM.req};border-radius:14px;overflow:hidden">
+                <tr>
+                  <td class="qm-band" bgcolor="${QM.req}" style="background-color:${QM.req};padding:6px 14px">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+                      <td><p style="margin:0;font-size:12px;font-weight:800;letter-spacing:1.4px;line-height:1.5;text-transform:uppercase;color:${QM.reqInk};font-family:${FONT}">${esc(title)}</p></td>
+                      <td align="right"><p style="margin:0;font-size:12px;font-weight:800;line-height:1.5;color:${QM.reqInk};font-family:${FONT}">${rows.length}</p></td>
+                    </tr></table>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:2px 14px 4px">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${body}
                     </table>
                   </td>
                 </tr>

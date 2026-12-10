@@ -80,6 +80,21 @@ export const cases = [
   { name: 'card-logo', refs: [], render: (m) => m.eventDetailCard({ ...DATE, title: 'The Ivy Room', position: 'DJ', time: '8:00 PM - 11:00 PM', logoUrl: 'https://example.com/logo_ink.png?v=a&b=2', logoAlt: HOSTILE }) },
   { name: 'card-logo-blank', refs: [], render: (m) => m.eventDetailCard({ ...DATE, title: 'The Ivy Room', position: 'DJ', time: '8:00 PM - 11:00 PM', logoUrl: '  ' }) },
   { name: 'card-logo-with-rate', refs: [], render: (m) => m.eventDetailCard({ ...DATE, title: 'The Ivy Room', position: 'DJ', time: '8:00 PM - 11:00 PM', rate: '$1,200', logoUrl: 'https://example.com/logo_ink.png' }) },
+  // 2.0.0: the venue's colour, a pale one darkened on paper, the rate label.
+  { name: 'card-venue-color', refs: [], render: (m) => m.eventDetailCard({ ...DATE, title: 'Bambola', position: 'DJ', time: '10:00 PM - 1:00 AM', rate: '$450', rateLabel: 'Performance Fee', color: '#7A4110' }) },
+  { name: 'card-pale-venue-color', refs: [], render: (m) => m.eventDetailCard({ ...DATE, title: 'DUMBO House', position: 'DJ', time: '8:00 PM - 11:00 PM', color: '#B7CBE0' }) },
+  { name: 'card-bad-color', refs: [], render: (m) => m.eventDetailCard({ ...DATE, title: 'The Ivy Room', position: 'DJ', time: '8:00 PM', color: 'teal' }) },
+  { name: 'paper-ink', refs: [], render: (m) => ['#7A4110', '#B7CBE0', '#C9A227', '#FFFFFF', '', null, 'nope', '#abc'].map((c) => `${c} ${m.paperInk(c)} ${JSON.stringify(m.paperTag(m.paperInk(c)))}`).join('\n') },
+  { name: 'requirements', refs: [], render: (m) => m.requirementsCard([
+    { label: 'Load In / Soundcheck', value: '9:00 PM', detail: '(1 hour before the start)' },
+    { label: 'DJ Format', value: 'CDJ' },
+    { label: ' ', value: 'dropped: no label' },
+    { label: 'Genres', value: '  ' },
+    { label: HOSTILE, value: HOSTILE, detail: HOSTILE },
+  ]) },
+  { name: 'requirements-empty', refs: [], render: (m) => m.requirementsCard([]) + '|' + m.requirementsCard(undefined) + '|' + m.requirementsCard([{ label: '', value: '' }]) },
+  { name: 'requirements-title', refs: [], render: (m) => m.requirementsCard([{ label: 'Equipment', value: 'Headphones' }], { title: 'Your set' }) },
+  { name: 'keep-color-on-dark', refs: [], render: (m) => m.keepColorOnDark('<b>Go</b>') },
   card('card-everything', {
     year: '2027', title: HOSTILE, position: HOSTILE, time: HOSTILE, timeHtml: '<b>1 AM</b>', subtitle: 'x', subtitleHtml: '<i>y</i>',
     rate: HOSTILE, rateColor: 'coral', stampUrl: HOSTILE, struck: true, footnoteHtml: '<em>note</em>', late: true,
