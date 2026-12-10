@@ -84,6 +84,15 @@ export const cases = [
   { name: 'card-venue-color', refs: [], render: (m) => m.eventDetailCard({ ...DATE, title: 'Bambola', position: 'DJ', time: '10:00 PM - 1:00 AM', rate: '$450', rateLabel: 'Performance Fee', color: '#7A4110' }) },
   { name: 'card-pale-venue-color', refs: [], render: (m) => m.eventDetailCard({ ...DATE, title: 'DUMBO House', position: 'DJ', time: '8:00 PM - 11:00 PM', color: '#B7CBE0' }) },
   { name: 'card-bad-color', refs: [], render: (m) => m.eventDetailCard({ ...DATE, title: 'The Ivy Room', position: 'DJ', time: '8:00 PM', color: 'teal' }) },
+  // A long venue name gets its short name on a phone; a short one, an empty or
+  // a same short name, renders the plain title. Both names are escaped.
+  { name: 'card-short-title', refs: [], render: (m) => m.eventDetailCard({ ...DATE, title: 'Soho House West Hollywood', titleShort: 'WeHo', position: 'DJ', time: '10:00 PM - 2:00 AM', rate: '$1,200', rateLabel: 'Performance Fee', color: '#562D6B' }) },
+  { name: 'card-short-title-rules', refs: [], render: (m) => [
+    m.detailInfoCell({ title: 'Soho Warehouse', titleShort: 'DTLA', position: 'DJ', time: '8:00 PM' }),
+    m.detailInfoCell({ title: 'Soho House New York', titleShort: '  ', position: 'DJ', time: '8:00 PM' }),
+    m.detailInfoCell({ title: 'Soho House New York', titleShort: 'Soho House New York', position: 'DJ', time: '8:00 PM' }),
+    m.detailInfoCell({ title: 'Rosie\'s "Bar" & <Grill> Wrigley', titleShort: '<Rosie>', position: 'DJ', time: '8:00 PM' }),
+  ].join('\n') },
   { name: 'paper-ink', refs: [], render: (m) => ['#7A4110', '#B7CBE0', '#C9A227', '#FFFFFF', '', null, 'nope', '#abc'].map((c) => `${c} ${m.paperInk(c)} ${JSON.stringify(m.paperTag(m.paperInk(c)))}`).join('\n') },
   { name: 'requirements', refs: [], render: (m) => m.requirementsCard([
     { label: 'Load In / Soundcheck', value: '9:00 PM', detail: '(1 hour before the start)' },

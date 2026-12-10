@@ -268,7 +268,7 @@ export function renderEmailShell({ subject, preheader, headerImageUrl, headerAlt
     [data-ogsc] .qm-bann-amber * { color:${QM.ink} !important; }
     [data-ogsc] .qm-bann-red   { background-color:${QM.urgent} !important; }
     [data-ogsc] .qm-bann-red * { color:#ffffff !important; }
-    /* The Requirements band: orange ground, near-black label, locked together. */
+    /* requirementsCard: the orange band and its label, locked together. */
     [data-ogsc] .qm-band { background-color:${QM.req} !important; }
     [data-ogsc] .qm-band p { color:${QM.reqInk} !important; }
     @media (prefers-color-scheme: dark) {
@@ -298,7 +298,10 @@ export function renderEmailShell({ subject, preheader, headerImageUrl, headerAlt
       .qm-datecell { width:64px !important; }
       .qm-datenum  { font-size:26px !important; }
       .qm-detailcell { display:block !important; width:100% !important; }
-      .qm-ratecell { display:block !important; width:100% !important; text-align:right !important; padding:8px 0 0 0 !important; border-top:1px solid ${QM.insetBorder} !important; margin-top:9px !important; }
+      .qm-ratecell { display:block !important; width:100% !important; text-align:right !important; padding:10px 0 0 0 !important; border-top:1px solid ${QM.insetBorder} !important; margin-top:12px !important; }
+      .qm-time  { font-size:13.5px !important; }
+      .qm-full  { display:none !important; }
+      .qm-short { display:inline !important; }
       .qm-day   { font-size:34px !important; }
       .qm-desk  { display:none !important; }
     }
@@ -390,6 +393,11 @@ export function introBlockHtml(html: string): string {
 export interface DetailInfoInput {
   /** Line 1, the identifier: client name for client/admin mail, venue for artist mail. */
   title: string;
+  /** The venue's short name (locations.short_name, e.g. 'WeHo' for Soho House
+   * West Hollywood). A phone shows it in place of a title long enough to wrap
+   * there (SHORT_TITLE_FROM characters or more); desktop and any client that
+   * ignores the shell's CSS show the full title. Ignored when empty or the same. */
+  titleShort?: string | null;
   /** Line 2, the position (or event type, or venue) as a filled tag in the
    * venue's colour. Supplying this or a time selects the three-line house layout. */
   position?: string;
@@ -408,6 +416,22 @@ export interface DetailInfoInput {
 }
 
 /**
+ * A title this long or longer wraps on a phone card (measured at 375 wide:
+ * "Soho House Chicago", 18, wraps; 17 fits there but not on a 360 Android),
+ * so a phone shows the venue's short name instead when it has one.
+ */
+export const SHORT_TITLE_FROM = 17;
+
+/** The card's title, with the short name swapped in on a phone when the full one would wrap. */
+function cardTitle(title: string, titleShort?: string | null): string {
+  const short = (titleShort ?? '').trim();
+  if (!short || short === title.trim() || title.trim().length < SHORT_TITLE_FROM) return esc(title);
+  // The short name is hidden inline, so a client that drops the shell's <style>
+  // (or Outlook, via mso-hide) shows only the full name; the phone rules swap them.
+  return `<span class="qm-full">${esc(title)}</span><span class="qm-short" style="display:none;mso-hide:all">${esc(short)}</span>`;
+}
+
+/**
  * The text column of every date card: the venue (or client), then the position
  * as a filled tag in the venue's colour, then the times.
  *
@@ -416,11 +440,11 @@ export interface DetailInfoInput {
  * exists for callers whose second line is not a position at all (an invoice
  * number, a cancellation reason), which would read wrong as a tag.
  */
-export function detailInfoCell({ title, position, time, timeHtml, subtitle, subtitleHtml, color }: DetailInfoInput): string {
+export function detailInfoCell({ title, titleShort, position, time, timeHtml, subtitle, subtitleHtml, color }: DetailInfoInput): string {
   const ink = paperInk(color);
   const tag = paperTag(ink);
   const location = `
-                          <p class="qm-ink" style="margin:0;font-size:18px;font-weight:800;letter-spacing:-0.3px;line-height:1.2;color:${QM.bodyInk};font-family:${FONT}">${esc(title)}</p>`;
+                          <p class="qm-ink" style="margin:0;font-size:18px;font-weight:800;letter-spacing:-0.3px;line-height:1.2;color:${QM.bodyInk};font-family:${FONT}">${cardTitle(title, titleShort)}</p>`;
   const pos = (position ?? '').trim();
   const t = (time ?? '').trim();
   // Pre-rendered time markup, for callers that need part of the range emphasised
@@ -448,7 +472,7 @@ export function detailInfoCell({ title, position, time, timeHtml, subtitle, subt
       : '') +
     (t || tHtml
       ? `
-                          <p class="qm-ink" style="margin:6px 0 0;font-size:15px;font-weight:700;line-height:1.2;color:${QM.bodyInk};font-family:${FONT}">${tHtml || esc(t)}</p>`
+                          <p class="qm-ink qm-time" style="margin:6px 0 0;font-size:15px;font-weight:700;line-height:1.2;color:${QM.bodyInk};font-family:${FONT}">${tHtml || esc(t)}</p>`
       : '') + `
                         </td>`;
 }
@@ -529,7 +553,7 @@ export interface DetailCardInput extends DetailInfoInput {
  * rate (or logo) pinned right. On a phone the rate drops to its own
  * right-aligned line under a hairline.
  */
-export function eventDetailCard({ month, day, weekday, year, title, subtitle, subtitleHtml, rate, rateLabel, rateColor = 'ink', rateValign = 'middle', rateSize = '22px', rateWidth = '96', stampUrl, struck, footnoteHtml, position, time, timeHtml, late, logoUrl, logoAlt, color }: DetailCardInput): string {
+export function eventDetailCard({ month, day, weekday, year, title, titleShort, subtitle, subtitleHtml, rate, rateLabel, rateColor = 'ink', rateValign = 'middle', rateSize = '22px', rateWidth = '96', stampUrl, struck, footnoteHtml, position, time, timeHtml, late, logoUrl, logoAlt, color }: DetailCardInput): string {
   const ink = paperInk(color);
   const dayStyle = `margin:0;font-size:40px;font-weight:800;line-height:1;color:${QM.ink};font-family:${FONT}` +
     (struck ? `;text-decoration:line-through;text-decoration-color:${QM.coralDark};text-decoration-thickness:3px` : '');
@@ -552,7 +576,7 @@ export function eventDetailCard({ month, day, weekday, year, title, subtitle, su
                           <p class="qm-day qm-ink" style="${dayStyle}">${esc(day)}</p>
                           <p style="${tailStyle}">${esc(tail)}</p>${paperLateTag(late)}
                         </td>`;
-  const info = detailInfoCell({ title, position, time, timeHtml, subtitle, subtitleHtml, color });
+  const info = detailInfoCell({ title, titleShort, position, time, timeHtml, subtitle, subtitleHtml, color });
 
   // No rate or logo -> the date column and text column. Rate (or, failing
   // that, a logo) -> wrap those in qm-detailcell and pin the side zone in

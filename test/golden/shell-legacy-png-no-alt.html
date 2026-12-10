@@ -39,7 +39,7 @@
     [data-ogsc] .qm-bann-amber * { color:#161310 !important; }
     [data-ogsc] .qm-bann-red   { background-color:#ba0101 !important; }
     [data-ogsc] .qm-bann-red * { color:#ffffff !important; }
-    /* The Requirements band: orange ground, near-black label, locked together. */
+    /* requirementsCard: the orange band and its label, locked together. */
     [data-ogsc] .qm-band { background-color:#EA6A2E !important; }
     [data-ogsc] .qm-band p { color:#0c0a08 !important; }
     @media (prefers-color-scheme: dark) {
@@ -69,7 +69,10 @@
       .qm-datecell { width:64px !important; }
       .qm-datenum  { font-size:26px !important; }
       .qm-detailcell { display:block !important; width:100% !important; }
-      .qm-ratecell { display:block !important; width:100% !important; text-align:right !important; padding:8px 0 0 0 !important; border-top:1px solid #E6DCC4 !important; margin-top:9px !important; }
+      .qm-ratecell { display:block !important; width:100% !important; text-align:right !important; padding:10px 0 0 0 !important; border-top:1px solid #E6DCC4 !important; margin-top:12px !important; }
+      .qm-time  { font-size:13.5px !important; }
+      .qm-full  { display:none !important; }
+      .qm-short { display:inline !important; }
       .qm-day   { font-size:34px !important; }
       .qm-desk  { display:none !important; }
     }
@@ -122,7 +125,7 @@
                         <td valign="middle" style="padding-left:14px">
                           <p class="qm-ink" style="margin:0;font-size:18px;font-weight:800;letter-spacing:-0.3px;line-height:1.2;color:#1a1a1a;font-family:'Poppins','Helvetica Neue',Helvetica,Arial,sans-serif">Jordan Lee</p>
                           <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:5px"><tr><td bgcolor="#E3E2D2" style="background-color:#E3E2D2;border:1.5px solid #161310;border-radius:6px;padding:2px 7px;font-size:10.5px;font-weight:800;letter-spacing:1.1px;line-height:1.4;text-transform:uppercase;color:#110F0C;font-family:'Poppins','Helvetica Neue',Helvetica,Arial,sans-serif">The Ivy Room</td></tr></table>
-                          <p class="qm-ink" style="margin:6px 0 0;font-size:15px;font-weight:700;line-height:1.2;color:#1a1a1a;font-family:'Poppins','Helvetica Neue',Helvetica,Arial,sans-serif">8:00 PM - 11:00 PM</p>
+                          <p class="qm-ink qm-time" style="margin:6px 0 0;font-size:15px;font-weight:700;line-height:1.2;color:#1a1a1a;font-family:'Poppins','Helvetica Neue',Helvetica,Arial,sans-serif">8:00 PM - 11:00 PM</p>
                         </td></tr>
                     </table>
                   </td>
