@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.2.0
+
+- Gmail's forced dark mode (iOS, Android) no longer recolours the header's
+  eyebrow and title. Gmail recolours text even inside the locked `#161310`
+  band; the header's text is now wrapped in a screen-then-difference blend
+  pair (`u + #body .gm-screen` / `.gm-diff`, Gmail only), which turns it back
+  to its own colour, and the band carries a `linear-gradient` background image
+  of its own colour, which Gmail leaves alone. The technique was checked by
+  hand in Gmail on 2026-12-09 on a one-colour title.
+- New export `keepColorOnDark(html)`: the same wrap, for light or coloured
+  text on any other dark ground. Never use it on a light ground.
+- Only the shell goldens change (the header and the new rules). Every
+  component golden is byte-identical.
+- The reference tests that pinned 1.0.0 to the hand-kept copies are removed,
+  as planned for the first deliberate style change, with the golden writer's
+  `--from-reference` mode.
+
 ## 1.1.0
 
 - `eventDetailCard({ logoUrl, logoAlt })`: an image in the card's right-hand

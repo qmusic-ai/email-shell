@@ -18,6 +18,11 @@
 
     a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; }
     u + #body a { color: inherit; text-decoration: none; }
+    /* Gmail's forced dark mode (iOS, Android) recolours text even on the locked
+       #161310 band. keepColorOnDark() wraps the header's text in this blend
+       pair, which turns it back to its own colour. Gmail only (u + #body). */
+    u + #body .gm-screen { background:#000; mix-blend-mode:screen; }
+    u + #body .gm-diff { background:#000; mix-blend-mode:difference; }
 
     /* This email is LIGHT on purpose. The flattened header image rides a locked
        #161310 cell; these rules hold the remaining surfaces against forced-dark. */
@@ -79,14 +84,14 @@
 
           <!-- HEADER : inline HTML (eyebrow + two-tone title + glow logo) when title given; legacy flattened PNG otherwise -->
           <tr>
-            <td class="qm-head qm-headpad" bgcolor="#161310" style="background-color:#161310;padding:30px 30px 28px">
+            <td class="qm-head qm-headpad" bgcolor="#161310" style="background-color:#161310;background-image:linear-gradient(#161310,#161310);padding:30px 30px 28px">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%">
                 <tr>
-                  <td class="qm-heyebrow" align="left" valign="middle" style="font-family:'Poppins',Futura,'Century Gothic','Trebuchet MS',Arial,sans-serif;font-weight:700;font-size:12px;line-height:1;letter-spacing:2px;color:#FF933B;text-transform:uppercase">&#8226;&nbsp;Artist Bids</td>
+                  <td class="qm-heyebrow" align="left" valign="middle" style="font-family:'Poppins',Futura,'Century Gothic','Trebuchet MS',Arial,sans-serif;font-weight:700;font-size:12px;line-height:1;letter-spacing:2px;color:#FF933B;text-transform:uppercase"><span class="gm-screen"><span class="gm-diff">&#8226;&nbsp;Artist Bids</span></span></td>
                   <td align="right" valign="middle"><img class="qm-hlogo" src="https://bptygbjvxxerlkhiputf.supabase.co/storage/v1/object/public/logos/email/qm-logo-glow.png" width="80" alt="Q Music" style="display:block;border:0;width:80px;height:auto"></td>
                 </tr>
               </table>
-              <div class="qm-htitle" style="margin-top:20px;font-family:'Poppins',Futura,'Century Gothic','Trebuchet MS',Arial,sans-serif;font-weight:900;font-size:33px;line-height:1.14;letter-spacing:-0.6px;color:#FFFEED">Your bids are <span style="color:#FF933B;font-weight:900">in.</span></div>
+              <div class="qm-htitle" style="margin-top:20px;font-family:'Poppins',Futura,'Century Gothic','Trebuchet MS',Arial,sans-serif;font-weight:900;font-size:33px;line-height:1.14;letter-spacing:-0.6px;color:#FFFEED"><span class="gm-screen"><span class="gm-diff">Your bids are <span style="color:#FF933B;font-weight:900">in.</span></span></span></div>
             </td>
           </tr>
 

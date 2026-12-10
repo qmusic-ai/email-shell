@@ -93,6 +93,18 @@ export interface ShellInput {
   body: string;
 }
 
+/**
+ * Keeps light or coloured text on a dark ground its own colour in Gmail's
+ * forced dark mode (iOS and Android), which recolours text even inside a cell
+ * whose background is locked. Wraps `html` (raw, trusted) in a screen-then-
+ * difference blend pair; the rules that drive it (`u + #body .gm-screen`,
+ * `.gm-diff`) live in the shell's <style> and match only inside Gmail. Use it
+ * only on a dark ground: on a light one the blends would recolour the text.
+ */
+export function keepColorOnDark(html: string): string {
+  return `<span class="gm-screen"><span class="gm-diff">${html}</span></span>`;
+}
+
 /** Render a complete email document. */
 export function renderEmailShell({ subject, preheader, headerImageUrl, headerAlt, eyebrow, title, accent, accentColor, accentFirst, body }: ShellInput): string {
   const accentCol = accentColor || '#FF933B';
@@ -108,14 +120,14 @@ export function renderEmailShell({ subject, preheader, headerImageUrl, headerAlt
   // is given; otherwise the legacy baked-PNG header. The HTML header paints with
   // the body (no proxy-fetch flash) and the glow logo survives Gmail's inversion.
   const headerCell = title
-    ? `<td class="qm-head qm-headpad" bgcolor="${QM.ink}" style="background-color:${QM.ink};padding:30px 30px 28px">
+    ? `<td class="qm-head qm-headpad" bgcolor="${QM.ink}" style="background-color:${QM.ink};background-image:linear-gradient(${QM.ink},${QM.ink});padding:30px 30px 28px">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%">
                 <tr>
-                  <td class="qm-heyebrow" align="left" valign="middle" style="font-family:${HEADER_FONT};font-weight:700;font-size:12px;line-height:1;letter-spacing:2px;color:${accentCol};text-transform:uppercase">&#8226;&nbsp;${esc(eyebrow)}</td>
+                  <td class="qm-heyebrow" align="left" valign="middle" style="font-family:${HEADER_FONT};font-weight:700;font-size:12px;line-height:1;letter-spacing:2px;color:${accentCol};text-transform:uppercase">${keepColorOnDark(`&#8226;&nbsp;${esc(eyebrow)}`)}</td>
                   <td align="right" valign="middle"><img class="qm-hlogo" src="${HEADER_LOGO}" width="80" alt="${esc(headerAlt || 'Q Music')}" style="display:block;border:0;width:80px;height:auto"></td>
                 </tr>
               </table>
-              <div class="qm-htitle" style="margin-top:20px;font-family:${HEADER_FONT};font-weight:900;font-size:33px;line-height:1.14;letter-spacing:-0.6px;color:${QM.cream}">${titleHtml}</div>
+              <div class="qm-htitle" style="margin-top:20px;font-family:${HEADER_FONT};font-weight:900;font-size:33px;line-height:1.14;letter-spacing:-0.6px;color:${QM.cream}">${keepColorOnDark(titleHtml)}</div>
             </td>`
     : `<td class="qm-head" bgcolor="${QM.ink}" style="background-color:${QM.ink};font-size:0;line-height:0">
               <img src="${esc(headerImageUrl)}" width="600" alt="${esc(headerAlt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;text-decoration:none">
@@ -140,6 +152,11 @@ export function renderEmailShell({ subject, preheader, headerImageUrl, headerAlt
 
     a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; }
     u + #body a { color: inherit; text-decoration: none; }
+    /* Gmail's forced dark mode (iOS, Android) recolours text even on the locked
+       #161310 band. keepColorOnDark() wraps the header's text in this blend
+       pair, which turns it back to its own colour. Gmail only (u + #body). */
+    u + #body .gm-screen { background:#000; mix-blend-mode:screen; }
+    u + #body .gm-diff { background:#000; mix-blend-mode:difference; }
 
     /* This email is LIGHT on purpose. The flattened header image rides a locked
        #161310 cell; these rules hold the remaining surfaces against forced-dark. */

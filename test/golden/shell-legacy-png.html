@@ -18,6 +18,11 @@
 
     a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; }
     u + #body a { color: inherit; text-decoration: none; }
+    /* Gmail's forced dark mode (iOS, Android) recolours text even on the locked
+       #161310 band. keepColorOnDark() wraps the header's text in this blend
+       pair, which turns it back to its own colour. Gmail only (u + #body). */
+    u + #body .gm-screen { background:#000; mix-blend-mode:screen; }
+    u + #body .gm-diff { background:#000; mix-blend-mode:difference; }
 
     /* This email is LIGHT on purpose. The flattened header image rides a locked
        #161310 cell; these rules hold the remaining surfaces against forced-dark. */
