@@ -122,6 +122,23 @@ export const cases = [
   { name: 'centered-text', refs: CANONICAL, render: (m) => m.centeredText('Your extension is <strong>confirmed</strong>.') },
   { name: 'centered-stat-card', refs: CANONICAL, render: (m) => m.centeredStatCard({ label: HOSTILE, value: '$1,200' }) },
 
+  // 2.0.0 components: no pre-package reference had them.
+  { name: 'greeting-line', refs: [], render: (m) => m.greetingLine(`Hi ${m.esc(HOSTILE)},`) },
+  { name: 'ledger-card', refs: [], render: (m) => m.ledgerCard([
+    { label: 'Load in', value: '8:00 PM', detail: '(1 hour before your 9:00 PM start)' },
+    { label: HOSTILE, valueHtml: m.ledgerLink('https://example.com/guide?a=1&b=2', 'Venue Guide') },
+    { label: 'Note', value: 'Bring a backup cable.', soft: true },
+    { label: 'Dropped: no value', value: '' },
+  ], { title: 'Details' }) },
+  { name: 'ledger-card-stacked', refs: [], render: (m) => m.ledgerCard([
+    { label: 'Email', value: 'dj.test@example.com' },
+    { label: 'Temporary password', value: 'hT7kR9mWq2Xp' },
+  ], { stacked: true }) },
+  { name: 'ledger-card-empty', refs: [], render: (m) => m.ledgerCard([]) + '|' + m.ledgerCard(undefined) + '|' + m.ledgerCard([{ label: '', value: 'x' }]) },
+  { name: 'info-card', refs: [], render: (m) => m.infoCard(['First paragraph & more.', '', 'Second paragraph.'], { title: HOSTILE }) },
+  { name: 'info-card-empty', refs: [], render: (m) => m.infoCard([]) + '|' + m.infoCard('  ') },
+  { name: 'paper-note-red', refs: [], render: (m) => m.paperNote('<strong>Cancelled.</strong> This gig is off.', { tone: 'red', signoff: HOSTILE }) },
+
   { name: 'footer-default', refs: BOTH, render: (m) => m.footerBlock() },
   { name: 'footer-email', refs: BOTH, render: (m) => m.footerBlock({ email: `billing+${HOSTILE}@qmusic.co` }) },
   { name: 'footer-calendar', refs: BOTH, render: (m) => m.footerBlock({ calendarUrl: 'webcal://example.com/cal.ics?t=1&u=2' }) },
