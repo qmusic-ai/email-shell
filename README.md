@@ -38,7 +38,7 @@ const html = renderEmailShell({
 Exports: `renderEmailShell`, `statusBanner`, `introBlock`, `introBlockHtml`,
 `detailInfoCell`, `lateBadgeRow`, `eventDetailCard`, `noteBlock`, `ctaButton`,
 `secondaryLink`, `scheduleCallLink`, `centeredText`, `centeredStatCard`,
-`footerBlock`, `esc`, `FONT`, `QM`, and the input types.
+`footerBlock`, `keepColorOnDark`, `esc`, `FONT`, `QM`, and the input types.
 
 Date cards use the three-line form: pass `title` + `position` + `time` to
 `eventDetailCard()`. Passing only `subtitle` gives the legacy single-line card
@@ -51,9 +51,8 @@ both are passed.
 1. Edit `src/index.ts`. Recipient-facing copy has no em dashes.
 2. `npm run golden:write`, then read the HTML diff under `test/golden/`. That diff
    is the change every email will get; review it like one.
-3. The first style change after 1.0.0 also deletes `test/reference.test.mjs` and
-   `test/reference/`. They pin 1.0.0 to the hand-kept copies it replaced and fail
-   on any intentional change.
+3. Light or coloured text on a dark ground goes through `keepColorOnDark()`,
+   or Gmail's forced dark mode recolours it (see 1.2.0 in `CHANGELOG.md`).
 4. Bump the version (`npm version minor --no-git-tag-version`), add a
    `CHANGELOG.md` entry, commit, and tag the commit `v<version>`.
 5. `npm publish` from that clean, tagged commit. `prepublishOnly` rebuilds, runs
@@ -73,5 +72,4 @@ npm test
 ```
 
 Builds `dist/`, then checks that every case in `test/cases.mjs` renders exactly
-its file in `test/golden/`, and that the pre-package copies in `test/reference/`
-render the same goldens.
+its file in `test/golden/`.
