@@ -231,7 +231,7 @@ export function renderEmailShell({ subject, preheader, headerImageUrl, headerAlt
     ? `<td class="qm-head qm-headpad" bgcolor="${QM.ink}" style="background-color:${QM.ink};padding:12px 16px 18px 22px">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%">
                 <tr>${eyebrowCell}
-                  <td align="right" valign="middle"><img class="qm-hlogo" src="${HEADER_LOGO}" width="42" alt="${esc(headerAlt || 'Q Music')}" style="display:block;border:0;width:42px;height:auto"></td>
+                  <td align="right" valign="middle"><img class="qm-hlogo" src="${HEADER_LOGO}" width="56" alt="${esc(headerAlt || 'Q Music')}" style="display:block;border:0;width:56px;height:auto"></td>
                 </tr>
               </table>
               <p class="qm-htitle" style="margin:2px 0 0;font-family:${HEADER_FONT};font-weight:900;font-size:20px;line-height:1.15;letter-spacing:-0.6px;color:${QM.cream}">${titleHtml}</p>

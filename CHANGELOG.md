@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.2
+
+- **The header's logo is 56px wide on a phone**, as in 1.1.0 (it was 42px
+  in 2.0.0 and 2.0.1; 80px above 600px is unchanged). In Gmail's dark mode on
+  the iPhone the header band turns light and the glow logo, which Gmail
+  doesn't recolour, is faint there; at 42px it was fainter than last week's
+  emails (Saam, 2026-12-12). The eyebrow row is a little taller; nothing else
+  moves.
+- 2.0.1 was tagged but never published; 2.0.2 carries it.
+- Goldens: the seven `shell-*` goldens (the logo's width). Nothing else.
+
 ## 2.0.1
 
 Gmail's forced dark mode on the iPhone drew 2.0.0's header in the wrong
