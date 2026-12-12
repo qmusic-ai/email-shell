@@ -1,5 +1,38 @@
 # Changelog
 
+## 2.0.1
+
+Gmail's forced dark mode on the iPhone drew 2.0.0's header in the wrong
+colours: the orange eyebrow and accent came out blue and the cream title
+lavender (Saam's test send, 2026-12-12). The 1.2.0 blend pair that 2.0.0
+took in round-trips only greys, and its check (2026-12-09) used a one-colour
+title. This release goes back to what 1.1.0 did, which drew every email sent
+until 2026-12-11 correctly in Gmail dark mode: let Gmail recolour the whole
+email.
+
+- **Header:** no blend wrap and no gradient on the band, as in 1.1.0. The
+  2.0.0 layout (eyebrow and logo on one row, the compact title) is unchanged.
+- **White card again** (Saam, 2026-12-12). `QM.card` is `#ffffff` and the
+  inset `#faf9f6` (edge `#ebe8e2`), as in 1.1.0; the card's edge is a neutral
+  `#e2dfd9`. Gmail's dark mode keeps a colour's hue as it darkens it, so the
+  cream paper came out olive there, where 1.1.0's white came out grey. The
+  2.0.0 layout is unchanged. Venue colours (`paperInk`) and tag grounds
+  (`paperTag`) are worked out against the white card, so pale ones shift
+  slightly, and the tag grounds turn from a cream tint to a grey one.
+- **The blend rules** (`u + #body .gm-screen`, `.gm-diff`) are gone from the
+  shell's `<style>`.
+- **`keepColorOnDark(html)`** is deprecated and returns `html` unchanged. No
+  repo calls it; it stays exported so a 2.0.0 caller still builds.
+- **The red paper note** (`paperNote(html, { tone: 'red' })`, "Do not send a
+  sub." on the booking confirmation and the 24-hour reminder) is a flat
+  `#fdf1ee` wash instead of a gradient fading into the card. Gmail darkens a
+  background colour and lightens the text on it but leaves a background image
+  alone, so in dark mode the note's text would have gone pale on a pale pink
+  ground.
+- Goldens: every golden that draws the card, the inset, a date card or a tag
+  changes colour only; the seven `shell-*` goldens also lose the header's wrap
+  and the blend rules. No layout or copy changes.
+
 ## 2.0.0
 
 The paper look (7b), reviewed email by email in the gallery before release

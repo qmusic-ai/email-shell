@@ -55,15 +55,15 @@ const HEADER_LOGO = 'https://bptygbjvxxerlkhiputf.supabase.co/storage/v1/object/
 // Palette — single source of truth, matches EMAIL_STYLE_GUIDE.md §1.
 export const QM = {
   page: '#f0eee9',
-  card: '#FFFEED',      // cream paper (2.0.0; was #ffffff)
-  cardBorder: '#e6dcc4', // the paper card's 1px edge
+  card: '#ffffff',      // white, as in 1.1.0 (cream in 2.0.0 went olive in Gmail's dark mode)
+  cardBorder: '#e2dfd9', // the card's 1px edge, neutral on the page
   ink: '#161310',     // header band, CTA, the date card's colour when no venue colour is given
   bodyInk: '#1a1a1a',
   body: '#5f5a52',
   muted: '#9a948a',
   label: '#6f6a61',     // small caps labels on paper (weekday, rate label): darker than muted
-  inset: '#F7F2DE',     // a shade deeper than the paper, so an inset never reads as a white box
-  insetBorder: '#E6DCC4',
+  inset: '#faf9f6',     // a shade off the white card, as in 1.1.0
+  insetBorder: '#ebe8e2',
   cream: '#FFFEED',
   coralDark: '#c0392b', // links / accents on light
   coralRule: '#e2503f', // left-rule
@@ -192,15 +192,14 @@ export interface ShellInput {
 }
 
 /**
- * Keeps light or coloured text on a dark ground its own colour in Gmail's
- * forced dark mode (iOS and Android), which recolours text even inside a cell
- * whose background is locked. Wraps `html` (raw, trusted) in a screen-then-
- * difference blend pair; the rules that drive it (`u + #body .gm-screen`,
- * `.gm-diff`) live in the shell's <style> and match only inside Gmail. Use it
- * only on a dark ground: on a light one the blends would recolour the text.
+ * @deprecated since 2.0.1: returns `html` unchanged. Until then it wrapped
+ * `html` in a screen-then-difference blend pair for Gmail's forced dark mode,
+ * which round-trips only greys: on the iPhone it turned the header's orange to
+ * blue and its cream to lavender (Saam, 2026-12-12). Nothing calls it; it stays
+ * exported so a 2.0.0 caller still builds.
  */
 export function keepColorOnDark(html: string): string {
-  return `<span class="gm-screen"><span class="gm-diff">${html}</span></span>`;
+  return html;
 }
 
 /** Render a complete email document. */
@@ -226,16 +225,16 @@ export function renderEmailShell({ subject, preheader, headerImageUrl, headerAlt
   const brow = (eyebrow ?? '').trim();
   const eyebrowCell = brow
     ? `
-                  <td class="qm-heyebrow" align="left" valign="middle" style="padding-right:12px;font-family:${HEADER_FONT};font-weight:700;font-size:10.5px;line-height:1.4;letter-spacing:1.4px;color:${accentCol};text-transform:uppercase">${keepColorOnDark(`&#8226;&nbsp;${esc(brow)}`)}</td>`
+                  <td class="qm-heyebrow" align="left" valign="middle" style="padding-right:12px;font-family:${HEADER_FONT};font-weight:700;font-size:10.5px;line-height:1.4;letter-spacing:1.4px;color:${accentCol};text-transform:uppercase">&#8226;&nbsp;${esc(brow)}</td>`
     : '';
   const headerCell = title
-    ? `<td class="qm-head qm-headpad" bgcolor="${QM.ink}" style="background-color:${QM.ink};background-image:linear-gradient(${QM.ink},${QM.ink});padding:12px 16px 18px 22px">
+    ? `<td class="qm-head qm-headpad" bgcolor="${QM.ink}" style="background-color:${QM.ink};padding:12px 16px 18px 22px">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%">
                 <tr>${eyebrowCell}
                   <td align="right" valign="middle"><img class="qm-hlogo" src="${HEADER_LOGO}" width="42" alt="${esc(headerAlt || 'Q Music')}" style="display:block;border:0;width:42px;height:auto"></td>
                 </tr>
               </table>
-              <p class="qm-htitle" style="margin:2px 0 0;font-family:${HEADER_FONT};font-weight:900;font-size:20px;line-height:1.15;letter-spacing:-0.6px;color:${QM.cream}">${keepColorOnDark(titleHtml)}</p>
+              <p class="qm-htitle" style="margin:2px 0 0;font-family:${HEADER_FONT};font-weight:900;font-size:20px;line-height:1.15;letter-spacing:-0.6px;color:${QM.cream}">${titleHtml}</p>
             </td>`
     : `<td class="qm-head" bgcolor="${QM.ink}" style="background-color:${QM.ink};font-size:0;line-height:0">
               <img src="${esc(headerImageUrl)}" width="600" alt="${esc(headerAlt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;text-decoration:none">
@@ -260,11 +259,10 @@ export function renderEmailShell({ subject, preheader, headerImageUrl, headerAlt
 
     a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; }
     u + #body a { color: inherit; text-decoration: none; }
-    /* Gmail's forced dark mode (iOS, Android) recolours text even on the locked
-       #161310 band. keepColorOnDark() wraps the header's text in this blend
-       pair, which turns it back to its own colour. Gmail only (u + #body). */
-    u + #body .gm-screen { background:#000; mix-blend-mode:screen; }
-    u + #body .gm-diff { background:#000; mix-blend-mode:difference; }
+    /* No background-image on any coloured ground (2.0.1). Gmail's forced dark
+       mode (iOS, Android) darkens a background colour and lightens the text on
+       it, but leaves a background image alone, so text on a locked ground goes
+       pale on pale. Let Gmail recolour the whole email, as it did with 1.1.0. */
 
     /* This email is LIGHT on purpose. The flattened header image rides a locked
        #161310 cell; these rules hold the remaining surfaces against forced-dark. */
@@ -939,7 +937,7 @@ export function infoCard(content: string | string[], { title }: { title?: string
 
 /**
  * A paper note (2.0.0; the app's PaperNote on paper): a 1.5px outline, no left
- * bar. 'red' is the no-substitution note (a faint red wash fading down);
+ * bar. 'red' is the no-substitution note (a faint red wash, flat since 2.0.1);
  * 'neutral' is an ink outline with no wash (the promoter terms, the private
  * event note). `html` is raw; pass trusted or escaped content, with links
  * through ledgerLink().
@@ -951,7 +949,7 @@ export function paperNote(html: string, { tone = 'neutral', signoff }: { tone?: 
                     <p style="margin:8px 0 0;font-size:12.5px;font-style:italic;text-align:right;color:${QM.label};font-family:${FONT}">- ${esc((signoff ?? '').trim())}</p>`
     : '';
   const box = red
-    ? `border:1.5px solid ${QM.noSub};border-radius:12px;background-color:#fdf1ee;background-image:linear-gradient(#fbe7e3,${QM.card} 70%)`
+    ? `border:1.5px solid ${QM.noSub};border-radius:12px;background-color:#fdf1ee`
     : `border:1.5px solid ${QM.ink};border-radius:12px`;
   return `
           <tr>
