@@ -59,10 +59,17 @@ both are passed.
    `CHANGELOG.md`). Check a change in the Gmail app in dark mode before
    publishing.
 4. Bump the version (`npm version minor --no-git-tag-version`), add a
-   `CHANGELOG.md` entry, commit, and tag the commit `v<version>`.
-5. `npm publish` from that clean, tagged commit. `prepublishOnly` rebuilds, runs
-   the tests, and refuses a dirty tree or an untagged HEAD. It needs an npm login
-   with publish rights on `@qmusic` and a 2FA code.
+   `CHANGELOG.md` entry, open a PR and merge it.
+5. Tag the merge commit on main `v<version>` and push the tag. The **Publish to
+   npm** workflow (`.github/workflows/publish.yml`) publishes it through npm
+   trusted publishing: no npm token or 2FA code, and npm adds provenance. It
+   refuses a tag that is not on main, a tag that doesn't match `package.json`,
+   and a version npm already has; `prepublishOnly` then rebuilds, runs the
+   tests, and refuses a dirty tree or an untagged HEAD. A tag can't be moved or
+   deleted (the release-tags ruleset), so a mistake is a new version. To retry
+   a failed run, or publish a tag pushed before the workflow existed: Actions,
+   Publish to npm, Run workflow, give the tag. `npm publish` by hand from a
+   clean, tagged checkout still works with an npm login and the passkey.
 6. Renovate opens a bump PR in each of the three repos. Merge each one and deploy
    it the way that repo deploys:
    - qmusic-events-portal: `npm run deploy` from main.
