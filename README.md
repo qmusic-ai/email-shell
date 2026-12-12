@@ -51,8 +51,13 @@ both are passed.
 1. Edit `src/index.ts`. Recipient-facing copy has no em dashes.
 2. `npm run golden:write`, then read the HTML diff under `test/golden/`. That diff
    is the change every email will get; review it like one.
-3. Light or coloured text on a dark ground goes through `keepColorOnDark()`,
-   or Gmail's forced dark mode recolours it (see 1.2.0 in `CHANGELOG.md`).
+3. Never put a `background-image` (a gradient included) on a coloured ground,
+   and never try to stop Gmail recolouring. Gmail's forced dark mode (iOS,
+   Android) darkens every background colour and lightens the text on it, but
+   leaves a background image alone, so text on a locked ground goes pale on
+   pale. Let it recolour the whole email, as it did with 1.1.0 (see 2.0.1 in
+   `CHANGELOG.md`). Check a change in the Gmail app in dark mode before
+   publishing.
 4. Bump the version (`npm version minor --no-git-tag-version`), add a
    `CHANGELOG.md` entry, commit, and tag the commit `v<version>`.
 5. `npm publish` from that clean, tagged commit. `prepublishOnly` rebuilds, runs

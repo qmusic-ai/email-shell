@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.0.1
+
+Gmail's forced dark mode on the iPhone drew 2.0.0's header in the wrong
+colours: the orange eyebrow and accent came out blue and the cream title
+lavender (Saam's test send, 2026-12-12). The 1.2.0 blend pair that 2.0.0
+took in round-trips only greys, and its check (2026-12-09) used a one-colour
+title. This release goes back to what 1.1.0 did, which drew every email sent
+until 2026-12-11 correctly in Gmail dark mode: let Gmail recolour the whole
+email.
+
+- **Header:** no blend wrap and no gradient on the band, as in 1.1.0. The
+  2.0.0 layout (eyebrow and logo on one row, the compact title) is unchanged.
+- **The blend rules** (`u + #body .gm-screen`, `.gm-diff`) are gone from the
+  shell's `<style>`.
+- **`keepColorOnDark(html)`** is deprecated and returns `html` unchanged. No
+  repo calls it; it stays exported so a 2.0.0 caller still builds.
+- **The red paper note** (`paperNote(html, { tone: 'red' })`, the offer
+  emails' "Do not send a sub.") is a flat `#fdf1ee` wash instead of a gradient
+  fading into the paper. Gmail darkens a background colour and lightens the
+  text on it but leaves a background image alone, so in dark mode the note's
+  text would have gone pale on a pale pink ground.
+- Goldens: the seven `shell-*` goldens (the header and the `<style>`), the
+  red note and `keepColorOnDark`. Nothing else.
+
 ## 2.0.0
 
 The paper look (7b), reviewed email by email in the gallery before release
