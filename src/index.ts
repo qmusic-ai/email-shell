@@ -55,15 +55,15 @@ const HEADER_LOGO = 'https://bptygbjvxxerlkhiputf.supabase.co/storage/v1/object/
 // Palette — single source of truth, matches EMAIL_STYLE_GUIDE.md §1.
 export const QM = {
   page: '#f0eee9',
-  card: '#FFFEED',      // cream paper (2.0.0; was #ffffff)
-  cardBorder: '#e6dcc4', // the paper card's 1px edge
+  card: '#ffffff',      // white, as in 1.1.0 (cream in 2.0.0 went olive in Gmail's dark mode)
+  cardBorder: '#e2dfd9', // the card's 1px edge, neutral on the page
   ink: '#161310',     // header band, CTA, the date card's colour when no venue colour is given
   bodyInk: '#1a1a1a',
   body: '#5f5a52',
   muted: '#9a948a',
   label: '#6f6a61',     // small caps labels on paper (weekday, rate label): darker than muted
-  inset: '#F7F2DE',     // a shade deeper than the paper, so an inset never reads as a white box
-  insetBorder: '#E6DCC4',
+  inset: '#faf9f6',     // a shade off the white card, as in 1.1.0
+  insetBorder: '#ebe8e2',
   cream: '#FFFEED',
   coralDark: '#c0392b', // links / accents on light
   coralRule: '#e2503f', // left-rule
