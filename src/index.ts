@@ -452,6 +452,11 @@ export interface DetailInfoInput {
   /** A small quiet line under the times (raw, trusted), e.g. the alias an
    * artist is offered a gig as ("Booking as <b>Test Pattern</b>"). */
   asideHtml?: string;
+  /** A small mark right after the position tag, centred on it (raw, trusted):
+   * something that belongs to the position, such as the gig offer's rain icon
+   * for a weather-dependent position (Saam, 2026-12-13). Pass an <img> about
+   * the tag's height (20px) with display:block. Drawn only with a position. */
+  tagMarkHtml?: string;
 }
 
 /**
@@ -479,7 +484,7 @@ function cardTitle(title: string, titleShort?: string | null): string {
  * exists for callers whose second line is not a position at all (an invoice
  * number, a cancellation reason), which would read wrong as a tag.
  */
-export function detailInfoCell({ title, titleShort, position, time, timeHtml, subtitle, subtitleHtml, color, asideHtml, sideHtml, sideWidth = '70' }: DetailInfoInput & { sideHtml?: string; sideWidth?: string }): string {
+export function detailInfoCell({ title, titleShort, position, time, timeHtml, subtitle, subtitleHtml, color, asideHtml, tagMarkHtml, sideHtml, sideWidth = '70' }: DetailInfoInput & { sideHtml?: string; sideWidth?: string }): string {
   const ink = paperInk(color);
   const tag = paperTag(ink);
   const location = `
@@ -503,9 +508,15 @@ export function detailInfoCell({ title, titleShort, position, time, timeHtml, su
                         </td>`;
   }
 
+  // The tag mark rides in a cell of its own beside the tag, centred on it, so a
+  // long position that wraps keeps the mark beside it.
+  const mark = (tagMarkHtml ?? '').trim();
+  const markCell = mark
+    ? `<td valign="middle" style="padding-left:7px;line-height:0;font-size:0">${mark}</td>`
+    : '';
   const tagHtml = pos
     ? `
-                          <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:5px"><tr><td bgcolor="${tag.fill}" style="background-color:${tag.fill};border:1.5px solid ${ink};border-radius:6px;padding:2px 7px;font-size:10.5px;font-weight:800;letter-spacing:1.1px;line-height:1.4;text-transform:uppercase;color:${tag.text};font-family:${FONT}">${esc(pos)}</td></tr></table>`
+                          <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:5px"><tr><td bgcolor="${tag.fill}" style="background-color:${tag.fill};border:1.5px solid ${ink};border-radius:6px;padding:2px 7px;font-size:10.5px;font-weight:800;letter-spacing:1.1px;line-height:1.4;text-transform:uppercase;color:${tag.text};font-family:${FONT}">${esc(pos)}</td>${markCell}</tr></table>`
     : '';
   // A side zone (the offer's FEE) sits beside the venue and the position only,
   // so the lines under them (the Early line, the times) keep the card's whole
@@ -632,7 +643,7 @@ export interface DetailCardInput extends DetailInfoInput {
  * rate (or logo) pinned right. On a phone the rate drops to its own
  * right-aligned line under a hairline.
  */
-export function eventDetailCard({ month, day, weekday, year, title, titleShort, subtitle, subtitleHtml, rate, rateLabel, rateColor = 'ink', rateValign = 'middle', rateSize = '22px', rateWidth = '96', stampUrl, struck, footnoteHtml, position, time, timeHtml, late, logoUrl, logoAlt, color, asideHtml, rateInline, rateBar, outline, topBar, bottomRowHtml }: DetailCardInput): string {
+export function eventDetailCard({ month, day, weekday, year, title, titleShort, subtitle, subtitleHtml, rate, rateLabel, rateColor = 'ink', rateValign = 'middle', rateSize = '22px', rateWidth = '96', stampUrl, struck, footnoteHtml, position, time, timeHtml, late, logoUrl, logoAlt, color, asideHtml, tagMarkHtml, rateInline, rateBar, outline, topBar, bottomRowHtml }: DetailCardInput): string {
   const ink = paperInk(color);
   const dayStyle = `margin:0;font-size:40px;font-weight:800;line-height:1;color:${QM.ink};font-family:${FONT}` +
     (struck ? `;text-decoration:line-through;text-decoration-color:${QM.coralDark};text-decoration-thickness:3px` : '');
@@ -665,7 +676,7 @@ export function eventDetailCard({ month, day, weekday, year, title, titleShort, 
                           <p class="${rateClass}" style="margin:0;font-size:${rateSize};font-weight:800;letter-spacing:-0.4px;line-height:1;white-space:nowrap;color:${rateHex};font-family:${FONT}">${esc(rate)}</p>`
     : '';
   const barRate = !!(rate && rateBar);
-  const info = detailInfoCell({ title, titleShort, position, time, timeHtml, subtitle, subtitleHtml, color, asideHtml, ...(rate && rateInline && !barRate ? { sideHtml: rateHtml, sideWidth: rateWidth } : {}) });
+  const info = detailInfoCell({ title, titleShort, position, time, timeHtml, subtitle, subtitleHtml, color, asideHtml, tagMarkHtml, ...(rate && rateInline && !barRate ? { sideHtml: rateHtml, sideWidth: rateWidth } : {}) });
 
   // No rate or logo, or an inline rate (which detailInfoCell places) -> the
   // date column and text column. Otherwise a rate (or, failing

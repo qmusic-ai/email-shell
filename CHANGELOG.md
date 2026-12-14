@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1.0
+
+- **`tagMarkHtml`** on `eventDetailCard` and `detailInfoCell`: a small mark
+  right after the position tag, in a cell of its own, centred on the tag, so a
+  position that wraps keeps it beside it. For something that belongs to the
+  position: the gig offer marks a weather-dependent position with a small
+  outline rain cloud there (Saam, 2026-12-13). Raw, trusted HTML; drawn only
+  when there is a position. Without it every card is byte-for-byte as in
+  2.0.2.
+- Goldens: two new cases (`card-tag-mark`, `card-tag-mark-no-position`).
+  Nothing else changes.
+
 ## 2.0.2
 
 - **The header's logo is 56px wide on a phone**, as in 1.1.0 (it was 42px

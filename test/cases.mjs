@@ -76,6 +76,9 @@ export const cases = [
   card('card-stamp-struck', { title: 'The Ivy Room', subtitle: 'Cancelled', stampUrl: 'https://example.com/stamp.png?a=1&b=2', struck: true }),
   card('card-footnote', { title: 'The Ivy Room', position: 'DJ', time: '8:00 PM', footnoteHtml: '<strong>Weather:</strong> outdoor set' }),
   card('card-late', { title: 'The Ivy Room', position: 'DJ', time: '1:00 AM - 3:00 AM', late: true }),
+  // 2.1.0: a mark beside the position tag; ignored with no position.
+  card('card-tag-mark', { title: 'The Ivy Room', position: 'Rooftop DJ', time: '6:00 PM - 10:00 PM', rate: '$350', rateBar: true, tagMarkHtml: '<img src="https://example.com/rain.png" width="20" height="20" alt="Weather-dependent" style="display:block">' }),
+  card('card-tag-mark-no-position', { title: 'The Ivy Room', time: '6:00 PM - 10:00 PM', tagMarkHtml: '<img src="https://example.com/rain.png" width="20" height="20" alt="" style="display:block">' }),
   // logoUrl is new in 1.1.0, so no pre-package copy has it (refs: []).
   { name: 'card-logo', refs: [], render: (m) => m.eventDetailCard({ ...DATE, title: 'The Ivy Room', position: 'DJ', time: '8:00 PM - 11:00 PM', logoUrl: 'https://example.com/logo_ink.png?v=a&b=2', logoAlt: HOSTILE }) },
   { name: 'card-logo-blank', refs: [], render: (m) => m.eventDetailCard({ ...DATE, title: 'The Ivy Room', position: 'DJ', time: '8:00 PM - 11:00 PM', logoUrl: '  ' }) },
