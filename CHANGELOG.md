@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.0
+
+- **`noteHtml`** on `footerBlock`: the Questions line's trailing sentence as
+  raw, trusted HTML, after `note` when both are given. For a sentence that
+  carries a small inline mark: the 24-hour reminder's "Weather-dependent gig.
+  We'll reach out if there's a change." is led by the rain cloud (Saam,
+  2026-12-14). Without it every footer is byte-for-byte as in 2.1.0.
+- Goldens: two new cases (`footer-note-html`, `footer-note-html-blank`).
+  Nothing else changes.
+
 ## 2.1.0
 
 - **`tagMarkHtml`** on `eventDetailCard` and `detailInfoCell`: a small mark
