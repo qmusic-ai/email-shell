@@ -1,6 +1,6 @@
 {
   "name": "@qmusic/email-shell",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Q Music transactional email shell: the warm light card every client and artist email renders in.",
   "license": "UNLICENSED",
   "repository": {

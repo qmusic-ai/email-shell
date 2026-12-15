@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.2.0
+
+- **`leadHtml`** on `footerBlock`: a line of its own directly above the
+  "Questions?" line (under the calendar line when both show), as raw, trusted
+  HTML, in the footer's type. For a line that carries a small inline mark: the
+  24-hour reminder's "Weather-dependent gig. We'll reach out if there's a
+  change." is led by the rain cloud (Saam, 2026-12-14 and 12-15). Without it
+  every footer is byte-for-byte as in 2.1.0.
+- Goldens: two new cases (`footer-lead-html`, `footer-lead-html-blank`).
+  Nothing else changes.
+
 ## 2.1.0
 
 - **`tagMarkHtml`** on `eventDetailCard` and `detailInfoCell`: a small mark
