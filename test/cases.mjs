@@ -150,9 +150,9 @@ export const cases = [
   { name: 'footer-note', refs: DENO, render: (m) => m.footerBlock({ note: 'ePayments can take 1-3 business days to arrive.' }) },
   { name: 'footer-note-padded', refs: DENO, render: (m) => m.footerBlock({ note: `  ${HOSTILE}  ` }) },
   { name: 'footer-note-calendar', refs: DENO, render: (m) => m.footerBlock({ email: 'billing@qmusic.co', calendarUrl: 'webcal://example.com/cal.ics', note: 'Thanks.' }) },
-  // noteHtml is new in 2.2.0, so no pre-package copy has it (refs: []).
-  { name: 'footer-note-html', refs: [], render: (m) => m.footerBlock({ email: 'booking@qmusic.co', noteHtml: '<img src="https://example.com/rain.png" width="14" height="14" alt="" style="display:inline-block;vertical-align:-3px"> Weather-dependent gig.' }) },
-  { name: 'footer-note-html-blank', refs: [], render: (m) => m.footerBlock({ noteHtml: '   ' }) + '|' + m.footerBlock({ note: 'Thanks.', noteHtml: '<b>Both.</b>' }) },
+  // leadHtml is new in 2.2.0, so no pre-package copy has it (refs: []).
+  { name: 'footer-lead-html', refs: [], render: (m) => m.footerBlock({ email: 'booking@qmusic.co', leadHtml: '<img src="https://example.com/rain.png" width="14" height="14" alt="" style="display:inline-block;vertical-align:-3px">&nbsp;Weather-dependent gig.' }) },
+  { name: 'footer-lead-html-blank', refs: [], render: (m) => m.footerBlock({ leadHtml: '   ' }) + '|' + m.footerBlock({ calendarUrl: 'webcal://example.com/cal.ics', leadHtml: '<b>Lead.</b>', note: 'Thanks.' }) },
 ];
 
 export const goldenUrl = (name) => new URL(`./golden/${name}.html`, import.meta.url);

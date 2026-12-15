@@ -1092,22 +1092,27 @@ export interface FooterInput {
    * short caveat that belongs with the sign-off rather than floating as its own
    * block (the payment receipt's ePayment timing, say). */
   note?: string;
-  /** The same trailing sentence as raw, trusted HTML, after `note` when both
-   * are given: for one that carries a small inline mark (the 24-hour
-   * reminder's weather line, led by its rain cloud). */
-  noteHtml?: string;
+  /** A line of its own directly above the "Questions?" line (under the
+   * calendar line when both show), as raw, trusted HTML: for a line that
+   * carries a small inline mark (the 24-hour reminder's weather line, led by
+   * its rain cloud; Saam, 2026-12-15). */
+  leadHtml?: string;
 }
 
-/** Standard sign-off: the support mailto, plus the optional calendar line and note. */
-export function footerBlock({ email = 'support@qmusic.co', calendarUrl, note, noteHtml }: FooterInput = {}): string {
+/** Standard sign-off: the support mailto, plus the optional calendar line, lead line and note. */
+export function footerBlock({ email = 'support@qmusic.co', calendarUrl, note, leadHtml }: FooterInput = {}): string {
   const cal = (calendarUrl ?? '').trim()
     ? `<p style="margin:0 0 8px;font-size:12px;line-height:1.55;color:${QM.label};font-family:${FONT}">📅 <a href="${esc(calendarUrl)}" style="color:${QM.label};text-decoration:underline">Subscribe to your Q Music Calendar</a></p>
+              `
+    : '';
+  const lead = (leadHtml ?? '').trim()
+    ? `<p style="margin:0 0 8px;font-size:12px;line-height:1.55;color:${QM.label};font-family:${FONT}">${leadHtml!.trim()}</p>
               `
     : '';
   return `
           <tr>
             <td class="qm-pad" style="padding:14px 26px 26px">
-              ${cal}<p style="margin:0;font-size:12px;line-height:1.55;color:${QM.label};font-family:${FONT}">Questions? Reach the team at <a href="mailto:${esc(email)}" style="color:${QM.label};text-decoration:underline">${esc(email)}</a>.${(note ?? '').trim() ? ` ${esc(note!.trim())}` : ''}${(noteHtml ?? '').trim() ? ` ${noteHtml!.trim()}` : ''}</p>
+              ${cal}${lead}<p style="margin:0;font-size:12px;line-height:1.55;color:${QM.label};font-family:${FONT}">Questions? Reach the team at <a href="mailto:${esc(email)}" style="color:${QM.label};text-decoration:underline">${esc(email)}</a>.${(note ?? '').trim() ? ` ${esc(note!.trim())}` : ''}</p>
             </td>
           </tr>`;
 }
